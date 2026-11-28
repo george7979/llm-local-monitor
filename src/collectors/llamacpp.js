@@ -3,7 +3,7 @@ import { cached } from '../lib/cache.js';
 import { cfg } from '../config.js';
 import {
   parseMetrics, mapModelRow, contextFill, overallActivity, pickSpeed, pickMtp,
-  liveCache, pickCache, pickPrefill, contextPeak,
+  liveCache, pickCache, pickPrefill, contextPeak, requestOutLimit,
   initialState, advance, modelPayloadsOk,
 } from '../lib/llamacppParse.js';
 
@@ -63,7 +63,7 @@ function read(vramBytes) {
       prefill: pickPrefill(step.lastWindow, step.lifetime),
       // Last good /metrics (state keeps it when this poll's read failed).
       peak: contextPeak(step.state.metrics, slotList),
-      slots: (slotList ?? []).map(contextFill),
+      slots: (slotList ?? []).map(s => ({ ...contextFill(s), out: requestOutLimit(s) })),
     };
   });
 }

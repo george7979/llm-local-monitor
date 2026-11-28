@@ -151,13 +151,23 @@ export function formatCacheRam(v) {
 
 const SPLIT_TITLE = 'How the model is split across GPUs (-sm / --split-mode): layer = whole layers per card, row = rows of each layer, tensor = each layer across all cards, none = one card';
 
-const N_PREDICT_TITLE = 'Max tokens generated per request (-n / --n-predict); longer replies are cut off';
+const N_PREDICT_TITLE = 'Default output limit for requests that set none (-n / --n-predict); a request\'s own max_tokens overrides it, longer replies are cut off';
 
 /** --n-predict as shown: 8192 → '8k', 1000 → '1000'; -1 / 0 / -2 (no fixed limit) and non-numbers → null. */
 export function formatNPredict(v) {
   const n = Number(v);
   if (!Number.isInteger(n) || n <= 0) return null;
   return n % 1024 === 0 ? `${n / 1024}k` : String(n);
+}
+
+/**
+ * Output limit of the request a slot is processing now (/slots params.n_predict),
+ * formatted like -n; null when the slot is idle (it keeps the last request's
+ * params) or the request sets no limit.
+ */
+export function requestOutLimit(slot) {
+  if (!slot?.is_processing) return null;
+  return formatNPredict(slot?.params?.n_predict);
 }
 
 const CACHE_RAM_TITLE = 'Prompt cache limit in host RAM (--cache-ram); llama-server does not report how much of it is in use';
