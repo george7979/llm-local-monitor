@@ -194,7 +194,6 @@ Rejected during design, recorded so it is not re-litigated:
 
 **Status:** ✅ Released as v1.6.2 (cache hit rate, prefill, context peak, launch parameter tooltips on top of v1.6.0)
 
-**Current step.** v1.6.2 is released and the Dockge stack builds `#main`.
 Development rule: no switch or restart of the engine on
 the live server without the owner's go-ahead (`CLAUDE.md`).
 
@@ -244,7 +243,9 @@ Plan: `docs/superpowers/plans/2026-11-10-llamacpp-engine.md`
 
 ## Milestone: v1.6.3 — Output limit: server default vs the current request; Peak in the right column
 
-**Status:** 🔄 In progress — owner acceptance on the `#dev` build, then release
+**Status:** ✅ Released as v1.6.3 (request's own output limit next to `-n`, Peak in the right column)
+
+**Current step.** v1.6.3 is released and the Dockge stack builds `#main`.
 
 `-n` / `--n-predict` is only a default: llama-server takes a request's own `max_tokens` /
 `n_predict` first and falls back to `-n` when the request sets none (`slot.n_predict_max` in
@@ -257,7 +258,7 @@ check the flag. The current request's limit is in `/slots` → `params.n_predict
 | 1 | `out` tooltip: default output limit for requests that set none (`-n` / `--n-predict`); a request's `max_tokens` overrides it | ✅ Done |
 | 2 | While a slot is processing and its `params.n_predict` is set (not `-1`) and differs from `-n`, the row shows both: `out 32k · req 40k`; otherwise only the server value (tooltip names the slot) | ✅ Done |
 | 3 | App card: Peak moves from the end of the left column to the end of the right one, so two slots (`Context 1`, `Context 2`) leave both columns level (owner decision 2026-11-28) | ✅ Done |
-| 4 | Unit tests for the pure part; owner acceptance on the `#dev` build; release v1.6.3 | ⬜ |
+| 4 | Unit tests for the pure part; owner acceptance on the `#dev` build; release v1.6.3 (bump, merge dev → main, GitHub release); Dockge stack back on `#main` | ✅ Done |
 
 ---
 
