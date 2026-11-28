@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   parseMetrics, formatParams, mapModelRow, slotSample, liveSpeed, activity,
   requestWindow, lifetimeStats, contextFill, launchParams,
-  overallActivity, countersWentBackwards, pickSpeed, pickMtp, formatCacheRam, formatNPredict, pickPrefill, contextPeak,
+  overallActivity, countersWentBackwards, pickSpeed, pickMtp, formatCacheRam, formatNPredict, pickPrefill, contextPeak, requestOutLimit,
   cacheOf, liveCache, pickCache,
   initialState, advance, modelPayloadsOk,
 } from '../src/lib/llamacppParse.js';
@@ -286,7 +286,7 @@ test('n_prompt_tokens counts generated tokens: live sample from b12359', () => {
 });
 
 test('launchParams: --n-predict as out, after reasoning; no limit shows nothing', () => {
-  const title = 'Max tokens generated per request (-n / --n-predict); longer replies are cut off';
+  const title = 'Default output limit for requests that set none (-n / --n-predict); a request\'s own max_tokens overrides it, longer replies are cut off';
   assert.deepEqual(lv(['--reasoning-budget', '2048', '-n', '8192']),
     [{ label: 'reasoning', value: '2048' }, { label: 'out', value: '8k' }]);
   assert.deepEqual(launchParams(['--n-predict', '1000']), [{ label: 'out', value: '1000', title }]);
@@ -313,4 +313,13 @@ test('launchParams: every entry has a tooltip; speculative tooltips carry the co
   assert.match(r[1].title, /draft-mtp.*up to 3 tokens/);
   assert.match(launchParams(['--spec-type', 'ngram', '--spec-draft-n-max', '3'])[0].title, /ngram.*up to 3 tokens/);
   assert.doesNotMatch(launchParams(['--spec-type', 'mtp'])[0].title, /up to/);
+});
+
+test('requestOutLimit: own limit of the request being processed, formatted like -n', () => {
+  assert.equal(requestOutLimit({ is_processing: true, params: { n_predict: 4000 } }), '4000');
+  assert.equal(requestOutLimit({ is_processing: true, params: { n_predict: 16384 } }), '16k');
+  assert.equal(requestOutLimit({ is_processing: true, params: { n_predict: -1 } }), null);
+  assert.equal(requestOutLimit({ is_processing: true, params: {} }), null);
+  assert.equal(requestOutLimit({ is_processing: false, params: { n_predict: 4000 } }), null); // idle keeps the last params
+  assert.equal(requestOutLimit(null), null);
 });

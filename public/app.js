@@ -795,15 +795,29 @@ function appRow(key, value, title) {
   return row;
 }
 
+// Output limit: -n is only the default for requests that set none. While a
+// slot is processing a request with its own limit (formatted like -n, so equal
+// strings mean equal values), the row shows both: `8k · req 4000`.
+function outRow(p, slots) {
+  const own = (slots || []).map((sl, i) => ({ out: sl.out, i })).filter(x => x.out && x.out !== p.value);
+  if (!own.length) return appRow(p.label, p.value, p.title || '');
+  const values = [...new Set(own.map(x => x.out))];
+  const where = own.map(x => (slots.length > 1 ? `slot ${x.i + 1}: ${x.out}` : x.out)).join(', ');
+  return appRow(p.label, `${p.value} · req ${values.join(' / ')}`,
+    `${p.title || ''}\n\nThe request being processed now sets its own limit (${where}), which takes priority over ${p.value}`);
+}
+
 // Launch parameters about the host side, shown in the left column in this
 // order (prompt cache limit right below RAM); the rest describe how the model
 // is run and stay on the right.
 const HOST_PARAMS = ['cache', 'slots', 'threads'];
 
 // The card's entries in two columns grouped by subject — left "host and
-// load" (CPU, RAM, prompt cache, slots, threads, context, peak), right "how
-// the model runs" (split, MTP, KV cache, batch, reasoning, output limit). An entry whose data is missing is
-// left out.
+// load" (CPU, RAM, prompt cache, slots, threads, context per slot), right "how
+// the model runs" (split, MTP, KV cache, batch, reasoning, output limit with
+// the current request's own limit) with
+// the context peak at its end, so with two or more slots the columns stay level.
+// An entry whose data is missing is left out.
 function appEntries(data, slots, llama, peak) {
   const left = [], right = [];
   if (data.cpu) {
@@ -824,10 +838,14 @@ function appEntries(data, slots, llama, peak) {
       const p = params.find(x => x.label === label);
       if (p) left.push(row(p));
     }
-    for (const p of params) if (!HOST_PARAMS.includes(p.label)) right.push(row(p));
+    for (const p of params) {
+      if (HOST_PARAMS.includes(p.label)) continue;
+      right.push(p.label === 'out' ? outRow(p, slots) : row(p));
+    }
   }
-  // Context and peak last: they are missing while the model loads and before the
-  // first request, so the rows above stay in place when they appear.
+  // Context and peak last in their columns: they are missing while the model
+  // loads and before the first request, so the rows above stay in place when
+  // they appear.
   if (llama) {
     (slots || []).forEach((sl, i) => {
       if (!sl.total) return;
@@ -839,7 +857,7 @@ function appEntries(data, slots, llama, peak) {
   }
   if (llama && peak?.total) {
     const pct = Math.round(peak.tokens / peak.total * 100);
-    left.push(appRow('Peak', `${fmtK(peak.tokens)} (${pct}%)`,
+    right.push(appRow('Peak', `${fmtK(peak.tokens)} (${pct}%)`,
       `Longest sequence since engine start: ${peak.tokens.toLocaleString()} / ${peak.total.toLocaleString()} tokens of the slot context`));
   }
   return { left, right };
