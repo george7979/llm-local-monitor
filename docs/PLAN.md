@@ -242,7 +242,7 @@ Plan: `docs/superpowers/plans/2026-11-10-llamacpp-engine.md`
 
 ---
 
-## Milestone: v1.6.3 — Output limit: server default vs the current request
+## Milestone: v1.6.3 — Output limit: server default vs the current request; Peak in the right column
 
 **Status:** ⬜ Planned (owner decision 2026-11-15)
 
@@ -256,7 +256,8 @@ check the flag. The current request's limit is in `/slots` → `params.n_predict
 |---|------|--------|
 | 1 | `out` tooltip: default output limit for requests that set none (`-n` / `--n-predict`); a request's `max_tokens` overrides it | ⬜ |
 | 2 | While a slot is processing and its `params.n_predict` is set (not `-1`) and differs from `-n`, the row shows both: `out 32k · req 40k`; otherwise only the server value | ⬜ |
-| 3 | Unit tests for the pure part; owner acceptance on the `#dev` build; release v1.6.3 | ⬜ |
+| 3 | App card: Peak moves from the end of the left column to the end of the right one, so two slots (`Context 1`, `Context 2`) leave both columns level (owner decision 2026-11-28) | ✅ Done |
+| 4 | Unit tests for the pure part; owner acceptance on the `#dev` build; release v1.6.3 | ⬜ |
 
 ---
 
