@@ -227,3 +227,13 @@ export function statusBusy(read, state, names) {
   const [job] = engineJobsPending(read.jobs, names);
   return job ? { app: job.app, method: job.method } : null;
 }
+
+/**
+ * The container of an app's own service: the one whose service is named like
+ * the app, else the first. An app may run sidecar containers next to the
+ * engine, in any order.
+ */
+export function engineContainer(app, appName) {
+  const list = app?.active_workloads?.container_details ?? [];
+  return list.find(c => c?.service_name === appName) ?? list[0] ?? null;
+}

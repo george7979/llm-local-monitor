@@ -140,6 +140,25 @@ function flagValue(args, names) {
   return undefined;
 }
 
+const MODEL_FLAGS = ['-m', '--model', '-hf', '--hf-repo', '-mu', '--model-url'];
+
+/**
+ * The service of an app's `app.config` that runs llama-server. An app may hold
+ * sidecar services next to it (e.g. a power-limit guard), and `app.config`
+ * lists services alphabetically, so the first one is not necessarily the
+ * server. Order: a command naming a model, then the service named like the
+ * app, then the first one. `{ name, command }`, or null when there are none.
+ */
+export function serverService(services, appName) {
+  const list = Object.entries(services ?? {}).map(([name, svc]) => ({
+    name, command: Array.isArray(svc?.command) ? svc.command.map(String) : [],
+  }));
+  return list.find(s => flagValue(s.command, MODEL_FLAGS) !== undefined)
+    ?? list.find(s => s.name === appName)
+    ?? list[0]
+    ?? null;
+}
+
 /** --cache-ram value (MiB) for display: 16384 -> '16 GiB', 512 -> '512 MiB', -1 -> 'no limit', 0 -> 'off'. */
 export function formatCacheRam(v) {
   const n = Number(v);
