@@ -268,13 +268,13 @@ An engine app may run more than one service (e.g. a privileged GPU power-limit g
 llama-server). `app.config` lists services alphabetically, so taking the first one showed the
 sidecar's script as the launch command and left the launch parameters empty.
 
-**Current step.** Fix on `dev`, unit-tested; waiting for owner acceptance on the `#dev` build.
+**Current step.** v1.6.4 is released and the Dockge stack builds `#main`.
 
 | # | Task | Status |
 |---|------|--------|
 | 1 | Launch parameters from the llama-server service (`serverService()`: model flag → name = app → first) | ✅ Done |
 | 2 | CPU/RAM from the engine's own container (`engineContainer()`: `service_name` = app → first) | ✅ Done |
-| 3 | Owner acceptance on the `#dev` build; release v1.6.4; Dockge stack back on `#main` | ⏳ |
+| 3 | Owner acceptance on the `#dev` build; release v1.6.4; Dockge stack back on `#main` | ✅ Done |
 
 ---
 
