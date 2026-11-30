@@ -2,7 +2,7 @@ import { sshExec } from '../lib/ssh.js';
 import { cached } from '../lib/cache.js';
 import { cfg } from '../config.js';
 import { pickEngine } from '../lib/engine.js';
-import { launchParams } from '../lib/llamacppParse.js';
+import { launchParams, serverService } from '../lib/llamacppParse.js';
 import { withPendingJobs, parseAppsAndJobs } from '../lib/truenasJobs.js';
 
 const SELECT = ['name', 'state', 'version', 'human_version', 'metadata',
@@ -45,12 +45,11 @@ export async function getEngineState(procs, apps) {
   };
 }
 
-/** Launch parameters of an app's first service, from `app.config`. */
+/** Launch parameters of the app's llama-server service, from `app.config`. */
 export function getLaunchInfo(appName) {
   return cached(`launch:${appName}`, 60_000, async () => {
     const raw = await sshExec(`midclt call app.config '${appName}'`);
-    const service = Object.values(JSON.parse(raw)?.services ?? {})[0];
-    const command = Array.isArray(service?.command) ? service.command : [];
+    const command = serverService(JSON.parse(raw)?.services, appName)?.command ?? [];
     return { params: launchParams(command), command: command.join(' ') };
   });
 }

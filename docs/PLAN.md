@@ -262,6 +262,22 @@ check the flag. The current request's limit is in `/slots` → `params.n_predict
 
 ---
 
+## Milestone: v1.6.4 — Engine app with sidecar services
+
+An engine app may run more than one service (e.g. a privileged GPU power-limit guard next to
+llama-server). `app.config` lists services alphabetically, so taking the first one showed the
+sidecar's script as the launch command and left the launch parameters empty.
+
+**Current step.** v1.6.4 is released and the Dockge stack builds `#main`.
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | Launch parameters from the llama-server service (`serverService()`: model flag → name = app → first) | ✅ Done |
+| 2 | CPU/RAM from the engine's own container (`engineContainer()`: `service_name` = app → first) | ✅ Done |
+| 3 | Owner acceptance on the `#dev` build; release v1.6.4; Dockge stack back on `#main` | ✅ Done |
+
+---
+
 ## v2 Backlog (after v1 stabilization)
 
 - [ ] SQLite: per-minute GPU/memory samples, 7-day retention

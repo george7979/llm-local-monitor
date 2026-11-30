@@ -4,7 +4,7 @@ import {
   parseMetrics, formatParams, mapModelRow, slotSample, liveSpeed, activity,
   requestWindow, lifetimeStats, contextFill, launchParams,
   overallActivity, countersWentBackwards, pickSpeed, pickMtp, formatCacheRam, formatNPredict, pickPrefill, contextPeak, requestOutLimit,
-  cacheOf, liveCache, pickCache,
+  cacheOf, liveCache, pickCache, serverService,
   initialState, advance, modelPayloadsOk,
 } from '../src/lib/llamacppParse.js';
 
@@ -322,4 +322,18 @@ test('requestOutLimit: own limit of the request being processed, formatted like 
   assert.equal(requestOutLimit({ is_processing: true, params: {} }), null);
   assert.equal(requestOutLimit({ is_processing: false, params: { n_predict: 4000 } }), null); // idle keeps the last params
   assert.equal(requestOutLimit(null), null);
+});
+
+test('serverService: the llama-server service, not the first one listed', () => {
+  const sidecar = { command: ['while :; do sleep 30; done'] };
+  // app.config lists services alphabetically: a sidecar can come first.
+  assert.deepEqual(serverService({ 'a-guard': sidecar, server: { command: ['-m', '/models/x.gguf', '-np', '2'] } }, 'app'),
+    { name: 'server', command: ['-m', '/models/x.gguf', '-np', '2'] });
+  assert.equal(serverService({ 'a-guard': sidecar, srv: { command: ['--hf-repo=org/model'] } }, 'app').name, 'srv');
+  // No model flag (model set through the environment): the service named like the app.
+  assert.equal(serverService({ 'a-guard': sidecar, app: { command: ['-np', '2'] } }, 'app').name, 'app');
+  assert.equal(serverService({ only: { command: ['-np', '2'] } }, 'app').name, 'only');
+  assert.deepEqual(serverService({ app: {} }, 'app'), { name: 'app', command: [] });
+  assert.equal(serverService({}, 'app'), null);
+  assert.equal(serverService(undefined, 'app'), null);
 });

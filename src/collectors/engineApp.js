@@ -1,6 +1,7 @@
 import { sshExec } from '../lib/ssh.js';
 import { cached } from '../lib/cache.js';
 import { getApps } from './engineApps.js';
+import { engineContainer } from '../lib/engine.js';
 
 const prevCpu = new Map(); // app name -> { usec, ts }
 
@@ -16,7 +17,7 @@ export function getEngineAppStats(appName) {
     // ── 1. App info + container ID ──────────────────────────────────
     const app = (await getApps()).find(a => a.name === appName);
     if (!app) throw new Error(`App not found: ${appName}`);
-    const containerId = app.active_workloads?.container_details?.[0]?.id;
+    const containerId = engineContainer(app, appName)?.id;
 
     const base = {
       state: app.state,

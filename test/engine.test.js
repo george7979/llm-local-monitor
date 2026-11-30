@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickEngine, gpuEngine, selectPending, appVramBytes, buildEngine, skipListFor, skippedWithUpdate, engineAppName, annotateGpus, switchPlan, restartTarget, upgradeSkipList, modelsSource, engineJobsPending, statusBusy } from '../src/lib/engine.js';
+import { pickEngine, gpuEngine, selectPending, appVramBytes, buildEngine, skipListFor, skippedWithUpdate, engineAppName, annotateGpus, switchPlan, restartTarget, upgradeSkipList, modelsSource, engineJobsPending, statusBusy, engineContainer } from '../src/lib/engine.js';
 
 const N = { ollama: 'ollama', llamacpp: 'llama-cpp' };
 const S = s => ({ state: s });
@@ -272,4 +272,14 @@ test('statusBusy: first pending engine job, null when the job or app read failed
   assert.equal(statusBusy({ error: 'ssh down' }, { error: 'ssh down' }, N), null);
   assert.equal(statusBusy({ apps: [], jobs, jobsError: null }, { error: 'bad state' }, N), null);
   assert.equal(statusBusy(null, state, N), null);
+});
+
+test('engineContainer: the service named like the app, whatever the order', () => {
+  const app = { active_workloads: { container_details: [
+    { service_name: 'guard', id: 'g' }, { service_name: 'engine-app', id: 'e' },
+  ] } };
+  assert.equal(engineContainer(app, 'engine-app').id, 'e');
+  assert.equal(engineContainer(app, 'other').id, 'g');
+  assert.equal(engineContainer({ active_workloads: { container_details: [] } }, 'x'), null);
+  assert.equal(engineContainer(undefined, 'x'), null);
 });
