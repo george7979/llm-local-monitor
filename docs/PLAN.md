@@ -284,12 +284,12 @@ llama-server started with `-rea` / `--reasoning off` ignores `--reasoning-budget
 card showed the budget as if thinking were on. With `--reasoning off` (or `false`, `disabled`,
 `no`, `0`) the card now shows `reasoning off`.
 
-**Current step.** The fix is on `dev` and the Dockge stack builds `#dev` for owner acceptance.
+**Current step.** v1.6.5 is released and the Dockge stack builds `#main`.
 
 | # | Task | Status |
 |---|------|--------|
 | 1 | `launchParams`: `-rea` / `--reasoning off` overrides `--reasoning-budget` | ✅ Done |
-| 2 | Owner acceptance on the `#dev` build; release v1.6.5; Dockge stack back on `#main` | ⏳ Waiting |
+| 2 | Owner acceptance on the `#dev` build; release v1.6.5; Dockge stack back on `#main` | ✅ Done |
 
 ---
 
