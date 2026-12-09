@@ -221,8 +221,15 @@ export function launchParams(command) {
   const ub = flagValue(command, ['-ub', '--ubatch-size']);
   add('batch', b && ub ? `${b} / ${ub}` : b || ub,
     'Prompt tokens processed per step, logical / physical batch (-b / -ub); larger speeds up prefill at the cost of VRAM');
-  add('reasoning', flagValue(command, ['--reasoning-budget']),
-    'Max thinking tokens before the answer (--reasoning-budget); -1 = no limit, 0 = thinking off');
+  // -rea / --reasoning off turns thinking off whatever --reasoning-budget says,
+  // so a budget left on the command line must not show as active.
+  const rea = flagValue(command, ['-rea', '--reasoning']);
+  if (rea != null && /^(off|false|disabled|no|0)$/i.test(rea)) {
+    add('reasoning', 'off', 'Thinking turned off at launch (--reasoning off); any --reasoning-budget is not used');
+  } else {
+    add('reasoning', flagValue(command, ['--reasoning-budget']),
+      'Max thinking tokens before the answer (--reasoning-budget); -1 = no limit, 0 = thinking off');
+  }
   add('out', formatNPredict(flagValue(command, ['-n', '--n-predict'])), N_PREDICT_TITLE);
   return out;
 }

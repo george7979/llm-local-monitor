@@ -278,6 +278,21 @@ sidecar's script as the launch command and left the launch parameters empty.
 
 ---
 
+## Milestone: v1.6.5 — Reasoning turned off at launch
+
+llama-server started with `-rea` / `--reasoning off` ignores `--reasoning-budget`, but the app
+card showed the budget as if thinking were on. With `--reasoning off` (or `false`, `disabled`,
+`no`, `0`) the card now shows `reasoning off`.
+
+**Current step.** v1.6.5 is released and the Dockge stack builds `#main`.
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | `launchParams`: `-rea` / `--reasoning off` overrides `--reasoning-budget` | ✅ Done |
+| 2 | Owner acceptance on the `#dev` build; release v1.6.5; Dockge stack back on `#main` | ✅ Done |
+
+---
+
 ## v2 Backlog (after v1 stabilization)
 
 - [ ] SQLite: per-minute GPU/memory samples, 7-day retention

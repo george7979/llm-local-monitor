@@ -293,6 +293,18 @@ test('launchParams: --n-predict as out, after reasoning; no limit shows nothing'
   assert.deepEqual(launchParams(['-n', '-1']), []);
   assert.deepEqual(lv(['-np', '1']), [{ label: 'slots', value: '1' }]);
 });
+test('launchParams: -rea / --reasoning off wins over --reasoning-budget', () => {
+  // budget left on the command line, thinking turned off by a later flag
+  assert.deepEqual(lv(['--reasoning-budget', '1024', '-n', '8192', '--metrics', '--reasoning', 'off']),
+    [{ label: 'reasoning', value: 'off' }, { label: 'out', value: '8k' }]);
+  assert.deepEqual(lv(['-rea', 'off']), [{ label: 'reasoning', value: 'off' }]);
+  assert.deepEqual(lv(['--reasoning=false', '--reasoning-budget', '2048']), [{ label: 'reasoning', value: 'off' }]);
+  // on / auto keep the budget as before
+  assert.deepEqual(lv(['--reasoning', 'on', '--reasoning-budget', '2048']), [{ label: 'reasoning', value: '2048' }]);
+  assert.deepEqual(lv(['-rea', 'auto']), []);
+  const off = launchParams(['--reasoning', 'off']).find(p => p.label === 'reasoning');
+  assert.match(off.title, /--reasoning off/);
+});
 test('formatNPredict', () => {
   assert.equal(formatNPredict('16384'), '16k');
   assert.equal(formatNPredict('4096'), '4k');
