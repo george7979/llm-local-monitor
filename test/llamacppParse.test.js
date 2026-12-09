@@ -294,9 +294,9 @@ test('launchParams: --n-predict as out, after reasoning; no limit shows nothing'
   assert.deepEqual(lv(['-np', '1']), [{ label: 'slots', value: '1' }]);
 });
 test('launchParams: -rea / --reasoning off wins over --reasoning-budget', () => {
-  // live command line from the server: budget left in, thinking turned off at the end
-  assert.deepEqual(lv(['--reasoning-budget', '4096', '-n', '32768', '--metrics', '--reasoning', 'off']),
-    [{ label: 'reasoning', value: 'off' }, { label: 'out', value: '32k' }]);
+  // budget left on the command line, thinking turned off by a later flag
+  assert.deepEqual(lv(['--reasoning-budget', '1024', '-n', '8192', '--metrics', '--reasoning', 'off']),
+    [{ label: 'reasoning', value: 'off' }, { label: 'out', value: '8k' }]);
   assert.deepEqual(lv(['-rea', 'off']), [{ label: 'reasoning', value: 'off' }]);
   assert.deepEqual(lv(['--reasoning=false', '--reasoning-budget', '2048']), [{ label: 'reasoning', value: 'off' }]);
   // on / auto keep the budget as before
